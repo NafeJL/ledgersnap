@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerSnap - Convert PDF Bank Statements to CSV, Excel, Xero &amp; QuickBooks Locally</title>
+  <meta name="description" content="Convert PDF bank statements and invoices into clean CSV, Excel (.xlsx), Xero, QuickBooks, and FreeAgent files directly in your browser. Zero uploads, 100% private." />
+  <meta property="og:title" content="LedgerSnap - Private PDF Bank Statement to CSV &amp; Excel Converter" />
+  <meta property="og:description" content="Extract transactions from PDF bank statements in seconds without uploading financial files to any server." />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LedgerSnap",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web Browser",
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "price": "19", "priceCurrency": "USD" }
+    ],
+    "description": "Convert PDF bank statements and invoices into CSV, Excel (.xlsx), Xero, QuickBooks, and FreeAgent formats locally in your browser."
+  }
+  </script>
+  <script type="module" crossorigin src="./assets/index-DDBiE_TG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-eaELt99N.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="logo">
+        <span class="logo-mark">LS</span>
+        <span class="logo-text">LedgerSnap</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#converter">Converter</a>
+        <a href="#formats">Accounting Formats</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions">
+        <span id="pro-badge" class="badge-pro hidden">PRO ACTIVE</span>
+        <button id="btn-open-upgrade" class="btn btn-primary btn-sm">Unlock Pro ($19)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="trust-pill">100% in-browser processing: your financial PDFs never leave your device</div>
+        <h1>Turn PDF bank statements into clean accounting spreadsheets in seconds.</h1>
+        <p class="hero-sub">
+          Drop one or more PDF statements below to extract dated transactions, flag duplicates, auto-tag categories, and export straight to CSV, Excel (.xlsx), Xero, QuickBooks, or FreeAgent.
+        </p>
+      </div>
+    </section>
+
+    <section id="converter" class="converter-section">
+      <div class="container">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF bank statements">
+          <input id="file-input" type="file" accept="application/pdf,.pdf,text/csv,.csv" multiple hidden />
+          <div class="dropzone-icon">PDF</div>
+          <div class="dropzone-title">Drop PDF bank statements or CSVs here, or click to choose files</div>
+          <div class="dropzone-sub">Works with Wise, Barclays, HSBC, Lloyds, Monzo, Starling, Revolut, Chase, Mercury, Stripe, and standard bank PDFs or CSVs. Processed locally in your browser.</div>
+          <div class="dropzone-actions">
+            <button id="btn-pick-files" type="button" class="btn btn-primary">Select PDF Files</button>
+            <button id="btn-load-sample" type="button" class="btn btn-secondary">Try with Sample Statement PDF</button>
+            <button id="btn-download-sample" type="button" class="btn btn-ghost">Download Sample PDF</button>
+          </div>
+        </div>
+
+        <div id="warnings-box" class="alert alert-warn hidden"></div>
+
+        <div id="workspace" class="workspace hidden">
+          <div class="kpi-strip">
+            <div class="kpi">
+              <div class="kpi-label">Transactions</div>
+              <div class="kpi-val" id="stat-count">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Money In</div>
+              <div class="kpi-val text-green" id="stat-in">$0.00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Money Out</div>
+              <div class="kpi-val text-red" id="stat-out">$0.00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Net Cashflow</div>
+              <div class="kpi-val" id="stat-net">$0.00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Duplicates Flagged</div>
+              <div class="kpi-val text-amber" id="stat-dupes">0</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="search-input" type="search" class="input" placeholder="Search merchant or description..." />
+              <select id="category-filter" class="input">
+                <option value="">All categories</option>
+              </select>
+              <button id="btn-remove-dupes" type="button" class="btn btn-secondary btn-sm">Exclude Duplicates</button>
+              <button id="btn-clear" type="button" class="btn btn-ghost btn-sm">Clear All</button>
+            </div>
+            <div class="toolbar-right">
+              <select id="export-preset" class="input">
+                <option value="standard">Standard Clean CSV (Free)</option>
+                <option value="xero">Xero Bank Import CSV (Pro)</option>
+                <option value="quickbooks">QuickBooks Online CSV (Pro)</option>
+                <option value="freeagent">FreeAgent CSV (Pro)</option>
+                <option value="xlsx">Excel Workbook .xlsx + Summary (Pro)</option>
+                <option value="json">Structured JSON (Pro)</option>
+              </select>
+              <button id="btn-export" type="button" class="btn btn-primary">Export File</button>
+            </div>
+          </div>
+
+          <div id="free-limit-banner" class="alert alert-info hidden"></div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px"><input id="toggle-all" type="checkbox" checked /></th>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th class="num">Amount</th>
+                  <th class="num">Balance</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats" class="section-light">
+      <div class="container">
+        <h2>Built for real bookkeeping workflows</h2>
+        <p class="section-sub">Stop fixing broken columns by hand every tax season. Pick a dedicated workflow below:</p>
+        <div class="grid-4">
+          <a class="feature-card" href="./convert/bank-statement-pdf-to-csv/">
+            <h3>Bank Statement to CSV</h3>
+            <p>Clean normalized dates, debit/credit signs, and payee columns from any text PDF statement.</p>
+          </a>
+          <a class="feature-card" href="./convert/pdf-statement-to-xero/">
+            <h3>PDF to Xero CSV</h3>
+            <p>Pre-formatted with exact *Date, *Amount, Payee, Description, and Reference headers.</p>
+          </a>
+          <a class="feature-card" href="./convert/pdf-statement-to-quickbooks/">
+            <h3>PDF to QuickBooks</h3>
+            <p>Matches QuickBooks Online 3-column CSV import rules with zero manual date cleanup.</p>
+          </a>
+          <a class="feature-card" href="./convert/pdf-statement-to-freeagent/">
+            <h3>PDF to FreeAgent</h3>
+            <p>Outputs UK DD/MM/YYYY dates and signed amounts ready for FreeAgent statement upload.</p>
+          </a>
+          <a class="feature-card" href="./convert/pdf-invoice-to-excel/">
+            <h3>PDF to Excel (.xlsx)</h3>
+            <p>Generates a real two-sheet Excel workbook with Transactions and Category Summary tabs.</p>
+          </a>
+          <a class="feature-card" href="./convert/barclays-statement-pdf-to-csv/">
+            <h3>Barclays &amp; UK Banks</h3>
+            <p>Supports Barclays, HSBC, Lloyds, NatWest, Santander, Starling, and Tide PDF statements.</p>
+          </a>
+          <a class="feature-card" href="./convert/chase-statement-pdf-to-csv/">
+            <h3>Chase, BoA &amp; Mercury</h3>
+            <p>Built for US business bank statements, Amex cards, and multi-currency Wise accounts.</p>
+          </a>
+          <a class="feature-card" href="./convert/monzo-revolut-statement-to-csv/">
+            <h3>Monzo, Revolut &amp; Stripe</h3>
+            <p>Merge overlapping monthly statements and flag duplicate transactions in one click.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="container">
+        <h2>Simple pricing. No surprise renewals.</h2>
+        <p class="section-sub">Try the full parser free right now. Upgrade once when you need multi-file batches and accounting presets.</p>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div class="price-tier">Free</div>
+            <div class="price-amount">$0</div>
+            <div class="price-desc">Instant conversion with no account required.</div>
+            <ul class="price-list">
+              <li>1 PDF statement at a time</li>
+              <li>Up to 25 exported transactions</li>
+              <li>Standard Clean CSV export</li>
+              <li>100% local browser privacy</li>
+            </ul>
+            <a href="#converter" class="btn btn-secondary full-width">Use Free Now</a>
+          </div>
+
+          <div class="price-card featured">
+            <div class="price-tag">Most Popular</div>
+            <div class="price-tier">Pro Lifetime Pass</div>
+            <div class="price-amount">$19 <span>once</span></div>
+            <div class="price-desc">Pay once, keep forever. Built for freelancers and founders.</div>
+            <ul class="price-list">
+              <li>Unlimited batch PDF uploads &amp; merging</li>
+              <li>Unlimited transactions per export</li>
+              <li>Xero, QuickBooks, and FreeAgent presets</li>
+              <li>Multi-sheet Excel (.xlsx) + Category Summary</li>
+              <li>Duplicate detection &amp; JSON export</li>
+            </ul>
+            <button id="btn-buy-lifetime" type="button" class="btn btn-primary full-width">Get Lifetime Pro ($19)</button>
+          </div>
+
+          <div id="monthly-price-card" class="price-card">
+            <div class="price-tier">Pro Monthly</div>
+            <div class="price-amount">$9 <span>/ month</span></div>
+            <div class="price-desc">Ideal for bookkeepers handling client statements.</div>
+            <ul class="price-list">
+              <li>Everything in Pro Lifetime</li>
+              <li>Cancel anytime in one click</li>
+              <li>Priority bank format requests</li>
+              <li>Commercial client usage included</li>
+            </ul>
+            <button id="btn-buy-monthly" type="button" class="btn btn-secondary full-width">Start Monthly ($9/mo)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section-light">
+      <div class="container faq-wrap">
+        <h2>Frequently asked questions</h2>
+        <div class="faq-item">
+          <h3>Are my bank statements uploaded to a server?</h3>
+          <p>No. LedgerSnap runs PDF.js completely inside your browser tab. Your PDFs and extracted transactions never leave your computer.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Which banks and currencies are supported?</h3>
+          <p>Any digital (text-selectable) PDF statement or CSV export works, including Barclays, HSBC, Lloyds, Monzo, Starling, Revolut, Wise, Chase, Bank of America, Mercury, and Stripe. Currencies USD, GBP, EUR, CAD, and AUD are detected automatically.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What is your refund policy?</h3>
+          <p>Payments and global tax receipts are handled securely by Polar.sh. If LedgerSnap Pro does not parse your bank statement cleanly, request a full refund within 14 days of purchase.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>LedgerSnap</strong> by SnapTools: Private browser-based PDF statement conversion. Zero cloud uploads. 14-day refund guarantee.</div>
+      <div class="footer-links">
+        <button id="btn-open-license" type="button" class="link-btn">Enter License Key</button>
+        <button id="btn-open-feedback" type="button" class="link-btn">Send Feedback</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Upgrade & License Modal -->
+  <div id="upgrade-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Unlock LedgerSnap Pro</h3>
+        <button id="btn-close-upgrade" type="button" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <p class="muted">
+        Unlock unlimited batch PDF uploads, unlimited rows, Xero, QuickBooks, FreeAgent, and multi-sheet Excel (.xlsx) exports. Your license key is emailed immediately after checkout.
+      </p>
+      <div class="modal-cta-row">
+        <button id="modal-buy-lifetime" type="button" class="btn btn-primary full-width">Buy Lifetime Pass ($19 once)</button>
+        <button id="modal-buy-monthly" type="button" class="btn btn-secondary full-width">Subscribe Monthly ($9/mo)</button>
+      </div>
+      <div id="checkout-notice" class="alert alert-info hidden"></div>
+      <hr class="divider" />
+      <label class="label" for="license-input">Already have a Pro license key?</label>
+      <div class="inline-form">
+        <input id="license-input" type="text" class="input" placeholder="LSPRO-XXXX-XXXX-XXXX" />
+        <button id="btn-activate-key" type="button" class="btn btn-primary">Activate</button>
+      </div>
+      <div id="license-msg" class="muted"></div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Request a Bank Format or Report a Bug</h3>
+        <button id="btn-close-feedback" type="button" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <label class="label" for="fb-email">Email (optional)</label>
+      <input id="fb-email" type="email" class="input full-width" placeholder="you@company.com" />
+      <label class="label" for="fb-message">What would make LedgerSnap better?</label>
+      <textarea id="fb-message" rows="4" class="input full-width" placeholder="Bank name, export format, or issue details..."></textarea>
+      <div class="modal-cta-row">
+        <button id="btn-submit-feedback" type="button" class="btn btn-primary">Send Feedback</button>
+      </div>
+      <div id="fb-status" class="muted"></div>
+    </div>
+  </div>
+
+</body>
+</html>
